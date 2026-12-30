@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recruitment Portal — Recruiter Dashboard</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #dfe5f0;
+      --text: #111827;
+      --muted: #4b5563;
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.11);
+      --red: #dc2626;
+      --amber: #d97706;
+      --green: #16a34a;
+      --indigo: #4f46e5;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-soft: #263449;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.18);
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --green: #22c55e;
+      --indigo: #6366f1;
+      --shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .topbar {
+      height: 62px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--blue);
+      color: #fff; font-weight: 800; font-size: 0.88rem; display: grid; place-items: center;
+    }
+    .brand h1 { margin: 0; font-size: 1.08rem; font-weight: 800; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--text); font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { border-color: var(--blue); color: var(--blue); }
+    .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn.green { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn.amber { background: var(--amber); border-color: var(--amber); color: #fff; }
+    .btn.red { background: var(--red); border-color: var(--red); color: #fff; }
+    .btn.active-tab { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+
+    main { max-width: 1380px; margin: 0 auto; padding: 20px 24px 40px; display: grid; gap: 18px; }
+    .view { display: none; gap: 18px; }
+    .view.active { display: grid; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 820px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px 20px; box-shadow: var(--shadow); min-width: 0;
+    }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-val { font-size: 1.75rem; font-weight: 800; margin-top: 4px; }
+
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      height: 32px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--muted); font-size: 0.8rem; font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .filter-inputs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, input[type="text"] {
+      height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--text); font-size: 0.82rem;
+    }
+    label { display: block; font-size: 0.71rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+
+    .dashboard-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1020px) { .dashboard-split { grid-template-columns: 1fr; } }
+
+    .table-wrap { overflow-x: auto; max-height: 460px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { position: sticky; top: 0; background: var(--surface); color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover td { background: var(--surface-soft); }
+    tbody tr.selected td { background: var(--blue-soft); }
+
+    .pill {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.71rem; font-weight: 700; border: 1px solid var(--border); background: var(--surface-soft); color: var(--muted);
+    }
+    .pill.ok { color: var(--green); border-color: rgba(22,163,74,0.35); background: rgba(22,163,74,0.1); }
+    .pill.warn { color: var(--amber); border-color: rgba(217,119,6,0.35); background: rgba(217,119,6,0.12); }
+    .pill.bad { color: var(--red); border-color: rgba(220,38,38,0.35); background: rgba(220,38,38,0.1); }
+    .pill.info { color: var(--blue); border-color: rgba(37,99,235,0.35); background: var(--blue-soft); }
+
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+    .field-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; }
+    .field-box .k { font-size: 0.69rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .field-box .v { font-size: 0.86rem; font-weight: 700; margin-top: 2px; word-break: break-word; }
+
+    .history-box {
+      max-height: 185px; overflow-y: auto; background: var(--surface-soft);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+      font-family: ui-monospace, Consolas, monospace; font-size: 0.75rem;
+    }
+    .hist-item { padding: 5px 0; border-bottom: 1px dashed var(--border); }
+    .hist-item:last-child { border-bottom: none; }
+    code { background: var(--surface-soft); border: 1px solid var(--border); padding: 1px 5px; border-radius: 5px; font-size: 0.82em; }
+
+    /* Toast Notifications */
+    .toast-stack { position: fixed; bottom: 20px; right: 20px; z-index: 90; display: grid; gap: 10px; width: min(370px, calc(100vw - 32px)); pointer-events: none; }
+    .toast {
+      pointer-events: auto; background: var(--surface); border: 1px solid var(--border);
+      border-left: 4px solid var(--blue); border-radius: 12px; padding: 11px 14px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+    }
+    .toast.ok { border-left-color: var(--green); }
+    .toast.err { border-left-color: var(--red); }
+    .toast-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.79rem; font-weight: 800; margin-bottom: 3px; }
+    .toast-code { color: #fff; font-size: 0.67rem; padding: 2px 7px; border-radius: 999px; background: var(--blue); margin-right: 6px; }
+    .toast.ok .toast-code { background: var(--green); }
+    .toast.err .toast-code { background: var(--red); }
+    .toast-msg { font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">RD</div>
+      <h1>Recruiter Dashboard</h1>
+    </div>
+    <div class="top-actions">
+      <button class="btn active-tab" id="tabDash" onclick="switchTab('dash')">Dashboard</button>
+      <button class="btn" id="tabVal" onclick="switchTab('val')">Validation (T01&ndash;T05)</button>
+      <button class="btn" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- DASHBOARD VIEW -->
+    <section id="view-dash" class="view active">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="card">
+        <div class="filter-bar">
+          <div class="chip-row" id="statusChips">
+            <button class="chip active" data-st="" onclick="setStatusFilter('')">All</button>
+            <button class="chip" data-st="pending" onclick="setStatusFilter('pending')">Pending</button>
+            <button class="chip" data-st="open" onclick="setStatusFilter('open')">Open</button>
+            <button class="chip" data-st="closed" onclick="setStatusFilter('closed')">Closed</button>
+          </div>
+          <div class="filter-inputs">
+            <select id="reviewerFilter" onchange="loadApplications()" aria-label="Reviewer filter">
+              <option value="">All Reviewers</option>
+              <option value="recruiter">recruiter</option>
+              <option value="viewer">viewer (read-only)</option>
+            </select>
+            <select id="roleFilter" onchange="loadApplications()" aria-label="Role filter">
+              <option value="">All Roles</option>
+              <option value="owner">owner</option>
+              <option value="agent">agent</option>
+              <option value="requester">requester</option>
+            </select>
+            <input type="text" id="searchInput" placeholder="Search ID..." oninput="loadApplications()" style="width:160px;" />
+            <button class="btn" onclick="resetFilters()">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-split">
+        <!-- QUEUE TABLE -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:0.96rem;">Application Queue</strong>
+            <span class="pill info" id="queueCount">0 records</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Application ID</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Submitted Date</th>
+                  <th>Reviewer</th>
+                </tr>
+              </thead>
+              <tbody id="queueBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- RECRUITER REVIEW SCREEN -->
+        <div class="card" id="reviewScreen">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:0.96rem;">Recruiter Review Screen</strong>
+            <span class="pill" id="revStatusBadge">Select a row</span>
+          </div>
+          <div class="field-grid" id="revFields"></div>
+
+          <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:10px; margin-bottom:12px;">
+            <div>
+              <label for="actorRole">Acting Role</label>
+              <select id="actorRole" style="width:100%;">
+                <option value="recruiter">recruiter (Reviewer)</option>
+                <option value="owner">owner (Hiring Manager)</option>
+                <option value="requester">requester (Candidate)</option>
+                <option value="agent">agent (Sourcer)</option>
+                <option value="viewer">viewer (Read-Only)</option>
+              </select>
+            </div>
+            <div>
+              <label for="reviewReason">Review Note / Audit Reason</label>
+              <input type="text" id="reviewReason" placeholder="Required for hold or reopen" style="width:100%;" />
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+            <button class="btn green" onclick="submitReview('open')">Shortlist &rarr; open</button>
+            <button class="btn amber" onclick="submitReview('pending')">Hold &rarr; pending</button>
+            <button class="btn red" onclick="submitReview('closed')">Close &rarr; closed</button>
+          </div>
+
+          <div style="font-size:0.72rem; font-weight:700; color:var(--muted); text-transform:uppercase; margin-bottom:6px;">Status History</div>
+          <div class="history-box" id="revHistory">Select an application to inspect history.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VALIDATION VIEW -->
+    <section id="view-val" class="view">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <strong style="font-size:1rem;">Validation Evidence (T01&ndash;T05)</strong>
+          <span class="pill ok" id="valSummary">5 / 5 PASS</span>
+        </div>
+        <div class="table-wrap" style="max-height:none;">
+          <table>
+            <thead><tr><th>ID</th><th>Test Case</th><th>Expected</th><th>Observed</th><th>Status</th></tr></thead>
+            <tbody id="valBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    let allRecords = [];
+    let filteredRecords = [];
+    let activeStatus = "";
+    let selectedId = "";
+
+    function toggleTheme() {
+      const dark = document.body.classList.toggle("dark");
+      localStorage.setItem("rd-theme", dark ? "dark" : "light");
+      document.getElementById("themeBtn").textContent = dark ? "Light Mode" : "Dark Mode";
+    }
+    function applyTheme() {
+      const dark = localStorage.getItem("rd-theme") === "dark";
+      document.body.classList.toggle("dark", dark);
+      document.getElementById("themeBtn").textContent = dark ? "Light Mode" : "Dark Mode";
+    }
+    function switchTab(tab) {
+      document.getElementById("view-dash").classList.toggle("active", tab === "dash");
+      document.getElementById("view-val").classList.toggle("active", tab === "val");
+      document.getElementById("tabDash").classList.toggle("active-tab", tab === "dash");
+      document.getElementById("tabVal").classList.toggle("active-tab", tab === "val");
+    }
+
+    function showToast(statusCode, title, message, kind = "ok") {
+      const stack = document.getElementById("toastStack");
+      const el = document.createElement("div");
+      el.className = "toast " + kind;
+      el.innerHTML = `
+        <div class="toast-head">
+          <span><span class="toast-code">HTTP ${statusCode}</span>${title}</span>
+          <button style="border:none;background:none;color:var(--muted);cursor:pointer;font-size:1rem;" aria-label="Close">&times;</button>
+        </div>
+        <div class="toast-msg">${message}</div>
+      `;
+      el.querySelector("button").onclick = () => el.remove();
+      stack.prepend(el);
+      setTimeout(() => { if (el.isConnected) el.remove(); }, 4500);
+    }
+
+    function setStatusFilter(st) {
+      activeStatus = st;
+      document.querySelectorAll("#statusChips .chip").forEach(c => c.classList.toggle("active", c.dataset.st === st));
+      loadApplications();
+    }
+
+    function resetFilters() {
+      activeStatus = "";
+      document.getElementById("reviewerFilter").value = "";
+      document.getElementById("roleFilter").value = "";
+      document.getElementById("searchInput").value = "";
+      setStatusFilter("");
+    }
+
+    function statusPillClass(st) {
+      return st === "open" ? "ok" : st === "pending" ? "warn" : "info";
+    }
+
+    async function loadKpis() {
+      const res = await fetch("/api/applications");
+      const json = await res.json();
+      allRecords = json.data || [];
+      const openC = allRecords.filter(r => r.status === "open").length;
+      const pendC = allRecords.filter(r => r.status === "pending").length;
+      const closedC = allRecords.filter(r => r.status === "closed").length;
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="card"><div class="kpi-label">Total Applications</div><div class="kpi-val" style="color:var(--indigo)">${allRecords.length}</div></div>
+        <div class="card"><div class="kpi-label">Pending Review</div><div class="kpi-val" style="color:var(--amber)">${pendC}</div></div>
+        <div class="card"><div class="kpi-label">Open Pipeline</div><div class="kpi-val" style="color:var(--green)">${openC}</div></div>
+        <div class="card"><div class="kpi-label">Closed</div><div class="kpi-val" style="color:var(--blue)">${closedC}</div></div>
+      `;
+    }
+
+    async function loadApplications() {
+      const params = new URLSearchParams();
+      if (activeStatus) params.set("status", activeStatus);
+      const rev = document.getElementById("reviewerFilter").value;
+      const role = document.getElementById("roleFilter").value;
+      const q = document.getElementById("searchInput").value.trim();
+      if (rev) params.set("reviewer_role", rev);
+      if (role) params.set("role", role);
+      if (q) params.set("search", q);
+
+      const res = await fetch(`/api/applications?${params.toString()}`);
+      const json = await res.json();
+      filteredRecords = json.data || [];
+      document.getElementById("queueCount").textContent = `${filteredRecords.length} records`;
+
+      if (filteredRecords.length === 0) {
+        document.getElementById("queueBody").innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">No applications match the active filters.</td></tr>`;
+        return;
+      }
+
+      if (!selectedId || !allRecords.some(r => r.application_id === selectedId)) {
+        selectedId = filteredRecords[0].application_id;
+      }
+
+      document.getElementById("queueBody").innerHTML = filteredRecords.map(r => `
+        <tr class="${r.application_id === selectedId ? "selected" : ""}" onclick="selectApp('${r.application_id}')">
+          <td><code>${r.application_id}</code></td>
+          <td>${r.role}</td>
+          <td><span class="pill ${statusPillClass(r.status)}">${r.status}</span></td>
+          <td>${r.submitted_date} ${r.submitted_date_is_iso ? "" : '<span class="pill warn">Non-ISO</span>'}</td>
+          <td>${r.reviewer_role === "viewer" && r.status !== "closed" ? '<span class="pill bad">viewer</span>' : r.reviewer_role}</td>
+        </tr>
+      `).join("");
+
+      renderReviewScreen();
+    }
+
+    function selectApp(id) {
+      selectedId = id;
+      document.querySelectorAll("#queueBody tr").forEach(tr => {
+        tr.classList.toggle("selected", tr.textContent.includes(id));
+      });
+      renderReviewScreen();
+    }
+
+    function renderReviewScreen() {
+      const rec = allRecords.find(r => r.application_id === selectedId);
+      if (!rec) return;
+      const badge = document.getElementById("revStatusBadge");
+      badge.className = "pill " + statusPillClass(rec.status);
+      badge.textContent = rec.status;
+
+      document.getElementById("revFields").innerHTML = `
+        <div class="field-box"><div class="k">application_id</div><div class="v">${rec.application_id}</div></div>
+        <div class="field-box"><div class="k">role (submitter)</div><div class="v">${rec.role}</div></div>
+        <div class="field-box"><div class="k">submitted_date</div><div class="v">${rec.submitted_date} ${rec.submitted_date_is_iso ? '<span class="pill ok">ISO</span>' : '<span class="pill warn">Non-ISO</span>'}</div></div>
+        <div class="field-box"><div class="k">reviewer_role</div><div class="v">${rec.reviewer_role}</div></div>
+      `;
+
+      const hist = Array.isArray(rec.status_history) ? rec.status_history : [];
+      document.getElementById("revHistory").innerHTML = hist.length
+        ? hist.map(h => `<div class="hist-item"><b>${h.from_status || "init"} &rarr; ${h.to_status}</b> · actor=<code>${h.actor_role}</code>${h.reason ? " · " + h.reason : ""}</div>`).join("")
+        : "No history recorded.";
+    }
+
+    async function submitReview(newStatus) {
+      if (!selectedId) return;
+      const actor = document.getElementById("actorRole").value;
+      const reason = document.getElementById("reviewReason").value.trim();
+
+      const res = await fetch(`/api/applications/${encodeURIComponent(selectedId)}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus, actor_role: actor, reason })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showToast(res.status, `Review ${selectedId}`, data.message || `Updated to ${newStatus}`, "ok");
+        document.getElementById("reviewReason").value = "";
+        await loadKpis();
+        await loadApplications();
+      } else {
+        showToast(res.status, `Review ${selectedId}`, data.error || "Transition denied", "err");
+      }
+    }
+
+    async function loadValidation() {
+      const res = await fetch("/api/validation");
+      const rows = await res.json();
+      const passed = rows.filter(r => r.pass_fail === "PASS").length;
+      document.getElementById("valSummary").textContent = `${passed} / ${rows.length} PASS`;
+      document.getElementById("valBody").innerHTML = rows.map(v => `
+        <tr>
+          <td><code>${v.test_id}</code></td>
+          <td>${v.test_case}</td>
+          <td>${v.expected}</td>
+          <td>${v.observed}</td>
+          <td><span class="pill ${v.pass_fail === "PASS" ? "ok" : "bad"}">${v.pass_fail}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    applyTheme();
+    loadKpis().then(loadApplications).catch(err => showToast(500, "API Error", err.message, "err"));
+    loadValidation();
+  </script>
+</body>
+</html>
