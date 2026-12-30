@@ -1,0 +1,48 @@
+{
+  "description": "Clearly labeled [SYNTHETIC] test cases for validating Task 03 status filters and recruiter review screen.",
+  "filter_cases": [
+    { "id": "F01", "label": "[SYNTHETIC] Normal status filter: status=pending", "query": { "status": "pending" }, "expect_valid": true },
+    { "id": "F02", "label": "[SYNTHETIC] Normal status filter: status=open", "query": { "status": "open" }, "expect_valid": true },
+    { "id": "F03", "label": "[SYNTHETIC] Normal status filter: status=closed", "query": { "status": "closed" }, "expect_valid": true },
+    { "id": "F04", "label": "[SYNTHETIC] Combined filter: status=pending&reviewer_role=viewer", "query": { "status": "pending", "reviewer_role": "viewer" }, "expect_valid": true },
+    { "id": "F05", "label": "[SYNTHETIC] Empty/no-match search query", "query": { "search": "DOES-NOT-EXIST-9999" }, "expect_count": 0 },
+    { "id": "F06", "label": "[SYNTHETIC] Invalid status constraint violation", "query": { "status": "archived" }, "expect_http": 400 }
+  ],
+  "review_cases": [
+    {
+      "id": "R01",
+      "label": "[SYNTHETIC] Valid recruiter review: APPLICATION-0001 pending -> open",
+      "application_id": "APPLICATION-0001",
+      "payload": { "status": "open", "actor_role": "recruiter", "reason": "Reviewed resume; shortlisted for screening" },
+      "expect_http": 200
+    },
+    {
+      "id": "R02",
+      "label": "[SYNTHETIC] Missing review actor/status payload",
+      "application_id": "APPLICATION-0001",
+      "payload": { "status": "", "actor_role": "recruiter", "reason": "" },
+      "expect_http": 400
+    },
+    {
+      "id": "R03",
+      "label": "[SYNTHETIC] Viewer attempts unauthorized review action",
+      "application_id": "APPLICATION-0002",
+      "payload": { "status": "open", "actor_role": "viewer", "reason": "Unauthorized attempt" },
+      "expect_http": 403
+    },
+    {
+      "id": "R04",
+      "label": "[SYNTHETIC] Prohibited closed -> pending transition",
+      "application_id": "APPLICATION-0005",
+      "payload": { "status": "pending", "actor_role": "owner", "reason": "Illegal re-triage" },
+      "expect_http": 403
+    },
+    {
+      "id": "R05",
+      "label": "[SYNTHETIC] Hold without required audit reason",
+      "application_id": "APPLICATION-0001",
+      "payload": { "status": "pending", "actor_role": "recruiter", "reason": "" },
+      "expect_http": 400
+    }
+  ]
+}
