@@ -1,0 +1,24 @@
+﻿=== SWYNEX Task 03 Recruiter Dashboard Validation Log ===
+Run Timestamp (UTC): 2026-12-30T12:46:09Z
+Baseline records loaded: 25
+
+[T01] Normal input (status filters) -> PASS
+  Expected: All status filters (pending/open/closed) return HTTP 200 and sum equals total record count (25).
+  Observed: total=25; pending=10, open=11, closed=4 (sum=25).
+
+[T02] Missing or empty input -> PASS
+  Expected: Unmatched search returns 0 records (HTTP 200); missing review status returns HTTP 400.
+  Observed: search count=0 (HTTP=200); missing status HTTP=400 ('Missing or invalid status ''.').
+
+[T03] Constraint violation (invalid filter) -> PASS
+  Expected: Invalid status filter ('archived') rejected with HTTP 400.
+  Observed: HTTP=400 ('Invalid status filter 'archived': must be pending, open, or closed.').
+
+[T04] Recruiter review screen RBAC -> PASS
+  Expected: recruiter review pending->open returns 200; viewer review returns 403.
+  Observed: recruiter HTTP=200 ('Status updated: pending -> open'); viewer HTTP=403 ('Forbidden: viewer role is read-only.').
+
+[T05] Prohibited transition & hold reason guard -> PASS
+  Expected: closed->pending denied (403); hold open->pending without reason denied (400).
+  Observed: closed->pending HTTP=403; hold no-reason HTTP=400 ('Audit reason is required for open -> pending.').
+
